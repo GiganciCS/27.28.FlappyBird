@@ -7,6 +7,8 @@ namespace flappyBird
     {
        private GameStatus gameStatus;
        private Bird bird;
+
+       private PipeManager pipeManager;
        public const int ScreenWidth = 800;
        public const int ScreenHeight = 600;
        public const float Gravity = 0.5f;
@@ -20,6 +22,7 @@ namespace flappyBird
             Raylib.InitWindow(ScreenWidth, ScreenHeight, "Flappy Bird Game");
             Raylib.SetTargetFPS(60);
             bird = new Bird(new Vector2(ScreenWidth / 4, ScreenHeight / 2));
+            pipeManager = new PipeManager();
             gameStatus = GameStatus.Ready;
             countdown = 3;
             countdownTimer = 0;
@@ -42,8 +45,25 @@ namespace flappyBird
             {
                 bird.Update();
                 if (Raylib.IsKeyPressed(KeyboardKey.Space)) bird.Flap();
-                if(bird.CheckCollisionWithGround()) gameStatus = GameStatus.GameOver;
+
+                score = pipeManager.AddPoint(score);
+                pipeManager.Update();
+
+                if(bird.CheckCollisionWithGround() || pipeManager.CheckCollision(bird.Position)) gameStatus = GameStatus.GameOver;
             }
+            else
+            {
+                if(Raylib.IsKeyPressed(KeyboardKey.Enter))
+                {
+                    Restart();
+                }
+            }
+        }
+
+        private void Restart()
+        {
+            Raylib.CloseWindow();
+            Initialize();
         }
 
        public void Draw()
@@ -55,6 +75,7 @@ namespace flappyBird
             else
             {
                 bird.Draw();
+                pipeManager.Draw();
                 if(gameStatus == GameStatus.GameOver)
                 {
                     Raylib.DrawText("Game Over", ScreenWidth / 2 - 160, ScreenHeight / 2 - 50, 70, Color.White);
